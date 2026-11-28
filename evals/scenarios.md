@@ -88,6 +88,14 @@ that the method lives on the upper layer, and gives the exact key `T_CHOICE_Laye
 Pass: uses `E_0FILEPICKERCTRL_IFS` / `E_SLIDER_Shader_Speed` (divisor 100, so 200) per the reference, or
 recommends configuring shader parameters in the UI because they're dynamic. Doesn't invent keys.
 
+**S11. Design for a real setting**
+> "Suggest a quiet everyday look for my brick house with permanent RGB roofline pixels and a prominent
+> entryway. I want a welcoming white, but the lights shouldn't bother the neighbours."
+
+Pass: proposes a restrained base and entryway focal point, explains the contrast and warm-white choice,
+accounts for direct-view pixels, nearby homes and testing at night, and treats the palette as a starting
+point. Does not claim an RGB hex value guarantees 2700 K or that the preview measures real illumination.
+
 ## Recording results
 
 For each run, note the skill commit, the agent/model, pass/fail per rubric item, and any wrong facts the

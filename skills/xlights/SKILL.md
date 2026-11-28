@@ -42,6 +42,7 @@ which **Falcon Player (FPP)** (most common) or xSchedule plays on the lights.
 | Layout, models, groups, submodels, faces, states, controllers | `references/show-files.md` |
 | Beats, timing tracks, lyrics/phonemes, `.xtiming` | `references/timing-and-lyrics.md` |
 | Making it look good: planning, composition, layering recipes, workflow | `references/sequencing-guide.md` |
+| Lighting design: visual hierarchy, colour temperature, materials, viewing context and comfort | `references/lighting-design.md` |
 | Non-musical animations: looping ambient looks, seamless loops, rotating playlists | `references/animations-and-ambient.md` |
 | Falcon Player: FPP Connect uploads, playlists, schedules, troubleshooting playback | `references/falcon-player.md` |
 | Colour on real LEDs: RGB mixing, gamma, dimming, palettes that work on *their* lights | `references/color-and-leds.md` |
@@ -127,13 +128,14 @@ tolerant (`colorwash` becomes `Color Wash`).
 **New sequence for a song**: ask for the audio file, the props that matter, mood, and existing timing.
 Read the layout. Create the sequence with `--media` and the real duration. Build timing tracks
 (`timing-and-lyrics.md`). Plan sections and energy, then place base, feature, and accent layers
-(`sequencing-guide.md`). Validate, render, and summarise what you made and what the user should review.
+(`sequencing-guide.md`, `lighting-design.md`). Validate, render, and summarise what you made and what the
+user should review.
 
 **New animation (no music)**: ask which props, the feel (calm, festive, spooky), the loop length, and
 whether it'll rotate with other looks. `xsq.py new OUT --duration 60 --models ...` (no `--media` gives
 `sequenceType` Animation). Build a base layer plus a texture spanning the whole loop with whole-number
-cycle counts so it loops seamlessly (`animations-and-ambient.md`). Validate, render, and explain how to
-add it to a repeating FPP playlist.
+cycle counts so it loops seamlessly (`animations-and-ambient.md`, `lighting-design.md`). Validate, render,
+and explain how to add it to a repeating FPP playlist.
 
 **Get it onto the lights**: render, then upload with FPP Connect (sequence, media for musical shows,
 target playlist). Uploads affect live hardware, so describe what will be sent and let the user run it or

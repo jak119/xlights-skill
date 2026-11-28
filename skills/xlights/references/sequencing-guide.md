@@ -4,6 +4,8 @@ Advice for building light shows in xLights, written for newer sequencers but use
 with the format references when you generate or edit sequences. Most of this guide is about **musical**
 sequences. For looping, non-musical animations see `animations-and-ambient.md`. The composition,
 layering, and colour advice applies to both.
+For the reasons behind focal points, colour temperature, materials, and viewing comfort, see
+`lighting-design.md`.
 
 ## 1. Mental model (explain this to new users)
 
@@ -23,8 +25,9 @@ layering, and colour advice applies to both.
    singing faces, arches, spinners), the outline props (rooflines, windows, mini trees), and the groups.
 2. **Listen to the song** and write down its structure with times: intro, verses, pre-chorus, chorus,
    bridge, drops, key hits, ending. Put it in a "Song Structure" timing track.
-3. **Map energy to props.** Low energy: few props, slow motion, dim. High energy: everything, fast motion,
-   full brightness. Save the "whole house" moment for the biggest chorus or drop.
+3. **Map energy to props.** For example, low energy can use fewer props, slower motion, and a dim base;
+   higher energy can add props, motion, and contrast. Consider saving a whole-house moment for a major
+   chorus or drop instead of making every section equally busy.
 4. **Choose a palette story.** 2–4 colours per section is plenty. Change palettes at section boundaries,
    not randomly. Classic sets: Christmas red/green/white; warm white + gold; icy blue/white/purple;
    Halloween orange/purple/green.

@@ -3,6 +3,8 @@
 Not every show is synced to a song. Many displays, especially early on, run **animated looks** that loop
 all evening: slow colour washes, twinkles, chases, a gentle Halloween flicker. This is a perfectly good
 way to run a display, and it's the easiest place to start.
+For choosing a focal point, white temperature, and a comfortable look for the setting, see
+`lighting-design.md`.
 
 ## How an animation differs in the file
 

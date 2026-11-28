@@ -18,7 +18,8 @@ like light and unlike paint:
 | 0, 0, 0 | off. Black is "no light", so it can't be shown on a pixel; it's the absence of light |
 
 Consequences for design:
-- **Saturated colours look best.** A single die or two dies at full power give rich colour.
+- **Saturated colours can look vivid.** A single die or two dies at full power give strong colour;
+  whether that suits the look depends on the display and the user's preference.
 - **Pastels and "tints" wash out.** Pink, lavender, peach, and mint are colour + white, and on pixels they
   often read as "dirty white". Use them deliberately and test them.
 - **Dark colours are just dim colours.** Navy is dim blue, maroon is dim red, and brown doesn't exist
@@ -113,6 +114,8 @@ Ask the user what they're seeing in words ("too yellow", "pinkish white", "looks
 their lights match the screen or another person's show.
 
 ## 7. Colour theory for show design
+
+For visual hierarchy, white-light temperature, surfaces, and viewing context, see `lighting-design.md`.
 
 - **Colour wheel relationships** (in light, the primaries are R, G, B):
   - Complementary (opposites): red/cyan, green/magenta, blue/yellow-orange. High energy, festive.
