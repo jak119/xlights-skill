@@ -479,11 +479,7 @@ class Sequence:
                 st[k] = str(v)
         pal = make_palette(colors, pal_extra)
         ln = self._layer_node(model, layer, submodel)
-        for x in ln.findall("Effect"):
-            xs, xe = int(x.get("startTime")), int(x.get("endTime"))
-            if s < xe and xs < e:
-                raise ValueError(f"{model}{'/' + submodel if submodel else ''} layer {layer}: "
-                                 f"{s}-{e} overlaps {x.get('name')} {xs}-{xe}")
+        self._check_overlap(model, ln, s, e, layer, submodel)
         ref = self._intern("EffectDB", "Effect", encode_settings(st))
         pref = self._intern("ColorPalettes", "ColorPalette", encode_settings(pal))
         node = ET.Element("Effect", {"ref": str(ref), "name": name, "startTime": str(s),
@@ -499,6 +495,16 @@ class Sequence:
                 break
         ln.insert(pos, node)
         return node
+
+    @staticmethod
+    def _check_overlap(model, ln, start, end, layer=0, submodel=None, exclude=None):
+        for x in ln.findall("Effect"):
+            if x is exclude:
+                continue
+            xs, xe = int(x.get("startTime", 0)), int(x.get("endTime", 0))
+            if start < xe and xs < end:
+                raise ValueError(f"{model}{'/' + submodel if submodel else ''} layer {layer}: "
+                                 f"{start}-{end} overlaps {x.get('name')} {xs}-{xe}")
 
     def iter_effects(self):
         """Yield dicts for every model effect (decoded settings and palette)."""
@@ -520,10 +526,17 @@ class Sequence:
                 for fx in ln.iter("Effect"):
                     ref = fx.get("ref")
                     pal = fx.get("palette")
+                    try:
+                        start = int(fx.get("startTime", 0))
+                    except (TypeError, ValueError):
+                        start = 0
+                    try:
+                        end = int(fx.get("endTime", 0))
+                    except (TypeError, ValueError):
+                        end = 0
                     yield {
                         "model": el.get("name"), "sub": where, "layer": idx, "node": fx,
-                        "name": fx.get("name"), "start": int(fx.get("startTime", 0)),
-                        "end": int(fx.get("endTime", 0)),
+                        "name": fx.get("name"), "start": start, "end": end,
                         "settings": decode_settings(db[int(ref)]) if ref and ref.isdigit() and int(ref) < len(db)
                         else decode_settings(fx.text or ""),
                         "palette": decode_settings(pals[int(pal)]) if pal and pal.isdigit() and int(pal) < len(pals) else {},
@@ -535,6 +548,28 @@ class Sequence:
         `settings`/`palette` overlay keys (C_ keys go to the palette), `remove` deletes keys.
         A new EffectDB/ColorPalettes entry is interned, so other effects sharing the old one
         are unaffected."""
+        new_start = self._snap(start) if start is not None else int(node.get("startTime", 0))
+        new_end = self._snap(end) if end is not None else int(node.get("endTime", 0))
+        if new_end <= new_start:
+            raise ValueError("end must be after start")
+        for el in self.section("ElementEffects").findall("Element"):
+            layers = el.findall("EffectLayer")
+            for ln in el:
+                if ln.tag not in ("EffectLayer", "SubModelEffectLayer", "Strand") or \
+                        node not in ln.findall("Effect"):
+                    continue
+                if ln.tag == "EffectLayer":
+                    layer = layers.index(ln)
+                    submodel = None
+                elif ln.tag == "SubModelEffectLayer":
+                    layer = int(ln.get("layer", "0"))
+                    submodel = ln.get("name")
+                else:
+                    layer = int(ln.get("layer", "0"))
+                    submodel = f"strand {ln.get('index')}"
+                self._check_overlap(el.get("name"), ln, new_start, new_end,
+                                    layer, submodel, node)
+                break
         db, pals = self.effect_strings(), self.palette_strings()
         ref, pref = node.get("ref"), node.get("palette")
         st = decode_settings(db[int(ref)]) if ref is not None and ref.isdigit() and int(ref) < len(db) else {}
@@ -551,11 +586,9 @@ class Sequence:
         if name:
             node.set("name", find_effect(name)[0])
         if start is not None:
-            node.set("startTime", str(self._snap(start)))
+            node.set("startTime", str(new_start))
         if end is not None:
-            node.set("endTime", str(self._snap(end)))
-        if int(node.get("endTime")) <= int(node.get("startTime")):
-            raise ValueError("end must be after start")
+            node.set("endTime", str(new_end))
         return node
 
     def clear_effects(self, model, layer=None, start=None, end=None):
@@ -567,6 +600,22 @@ class Sequence:
         layers = el.findall("EffectLayer")
         for i, ln in enumerate(layers):
             if layer is not None and i != layer:
+                continue
+            for fx in ln.findall("Effect"):
+                fs, fe = int(fx.get("startTime")), int(fx.get("endTime"))
+                if (start is None or fe > start) and (end is None or fs < end):
+                    ln.remove(fx)
+                    n += 1
+        for ln in el.findall("SubModelEffectLayer"):
+            if layer is not None and int(ln.get("layer", "0")) != layer:
+                continue
+            for fx in ln.findall("Effect"):
+                fs, fe = int(fx.get("startTime")), int(fx.get("endTime"))
+                if (start is None or fe > start) and (end is None or fs < end):
+                    ln.remove(fx)
+                    n += 1
+        for ln in el.findall("Strand"):
+            if layer is not None and int(ln.get("layer", "0")) != layer:
                 continue
             for fx in ln.findall("Effect"):
                 fs, fe = int(fx.get("startTime")), int(fx.get("endTime"))
@@ -586,7 +635,12 @@ class Sequence:
             raise ValueError("No path given")
         if backup and path.exists():
             stamp = time.strftime("%Y%m%d-%H%M%S")
-            shutil.copy2(path, path.with_name(f"{path.stem}.{stamp}.agentbak"))
+            backup_path = path.with_name(f"{path.stem}.{stamp}.agentbak")
+            suffix = 2
+            while backup_path.exists():
+                backup_path = path.with_name(f"{path.stem}.{stamp}.{suffix}.agentbak")
+                suffix += 1
+            shutil.copy2(path, backup_path)
         tmp = path.with_suffix(".xsq.tmp")
         tmp.write_text(self.to_string(), encoding="utf-8")
         os.replace(tmp, path)
@@ -608,6 +662,14 @@ def _indent(elem, level=0):
 
 
 # -------------------------------------------------------------------- validation
+
+def _read_int(value, context, err):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        err(f"{context}: '{value}' is not an integer")
+        return None
+
 
 def validate(path, show_dir=None):
     """Return list of (level, message); level is 'ERROR' or 'WARN'."""
@@ -631,8 +693,16 @@ def validate(path, show_dir=None):
             err(f"<{a}> must come before <{b}> (xLights loads in one pass)")
     if root.find("head/sequenceTiming") is None:
         err("missing <head><sequenceTiming> (e.g. '50 ms')")
-    fms = seq.frame_ms
-    dur = seq.duration_ms
+    try:
+        fms = seq.frame_ms
+    except (TypeError, ValueError):
+        err("invalid <head><sequenceTiming>; expected e.g. '50 ms'")
+        fms = 50
+    try:
+        dur = seq.duration_ms
+    except (TypeError, ValueError):
+        err("invalid <head><sequenceDuration>")
+        dur = 0
     if dur <= 0:
         err("missing/zero <sequenceDuration>")
     media = seq.head("mediaFile")
@@ -665,7 +735,10 @@ def validate(path, show_dir=None):
             for li, ln in enumerate(el.findall("EffectLayer")):
                 prev = None
                 for fx in ln.findall("Effect"):
-                    s, e2 = int(fx.get("startTime", 0)), int(fx.get("endTime", 0))
+                    s = _read_int(fx.get("startTime", 0), f"timing '{n}' layer {li} startTime", err)
+                    e2 = _read_int(fx.get("endTime", 0), f"timing '{n}' layer {li} endTime", err)
+                    if s is None or e2 is None:
+                        continue
                     if e2 <= s:
                         err(f"timing '{n}' layer {li}: mark {s}-{e2} has end <= start (dropped)")
                     if prev is not None and s < prev:
@@ -680,7 +753,10 @@ def validate(path, show_dir=None):
                          f" strand {ln.get('index')}" if ln.tag == "Strand" else "")
             spans = []
             for fx in ln.iter("Effect"):
-                s, e2 = int(fx.get("startTime", 0)), int(fx.get("endTime", 0))
+                s = _read_int(fx.get("startTime", 0), f"{where} startTime", err)
+                e2 = _read_int(fx.get("endTime", 0), f"{where} endTime", err)
+                if s is None or e2 is None:
+                    continue
                 name = fx.get("name", "")
                 tag = f"{where} {name}@{s}-{e2}"
                 spans.append((s, e2, tag))
