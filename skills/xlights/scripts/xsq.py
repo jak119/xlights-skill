@@ -564,21 +564,26 @@ class Sequence:
         for el in self.section("ElementEffects").findall("Element"):
             layers = el.findall("EffectLayer")
             for ln in el:
-                if ln.tag not in ("EffectLayer", "SubModelEffectLayer", "Strand") or \
+                if ln.tag not in ("EffectLayer", "SubModelEffectLayer") or \
                         node not in ln.findall("Effect"):
                     continue
                 if ln.tag == "EffectLayer":
                     layer = layers.index(ln)
                     submodel = None
-                elif ln.tag == "SubModelEffectLayer":
-                    layer = int(ln.get("layer", "0"))
-                    submodel = ln.get("name")
                 else:
                     layer = int(ln.get("layer", "0"))
-                    submodel = f"strand {ln.get('index')}"
+                    submodel = ln.get("name")
                 self._check_overlap(el.get("name"), ln, new_start, new_end,
                                     layer, submodel, node)
-                break
+            for strand in el.findall("Strand"):
+                for ln in strand.iter():
+                    if ln.tag not in ("Strand", "Node") or node not in ln.findall("Effect"):
+                        continue
+                    suffix = f" node {ln.get('index')}" if ln.tag == "Node" else ""
+                    self._check_overlap(el.get("name"), ln, new_start, new_end,
+                                        int(strand.get("layer", "0")),
+                                        f"strand {strand.get('index')}{suffix}", node)
+                    break
         db, pals = self.effect_strings(), self.palette_strings()
         ref, pref = node.get("ref"), node.get("palette")
         st = decode_settings(db[int(ref)]) if ref is not None and ref.isdigit() and int(ref) < len(db) else {}
@@ -626,11 +631,14 @@ class Sequence:
         for ln in el.findall("Strand"):
             if layer is not None and int(ln.get("layer", "0")) != layer:
                 continue
-            for fx in ln.findall("Effect"):
-                fs, fe = int(fx.get("startTime")), int(fx.get("endTime"))
-                if (start is None or fe > start) and (end is None or fs < end):
-                    ln.remove(fx)
-                    n += 1
+            for parent in ln.iter():
+                if parent.tag not in ("Strand", "Node"):
+                    continue
+                for fx in parent.findall("Effect"):
+                    fs, fe = int(fx.get("startTime")), int(fx.get("endTime"))
+                    if (start is None or fe > start) and (end is None or fs < end):
+                        parent.remove(fx)
+                        n += 1
         return n
 
     # -- output --------------------------------------------------------------

@@ -200,6 +200,27 @@ class TestBuilder(unittest.TestCase):
         seq.update_effect(moving, start=2000, end=3000)
         self.assertEqual(moving.get("startTime"), "2000")
 
+    def test_update_node_effect_checks_only_same_node(self):
+        seq = xsq.Sequence.new(5)
+        first = seq.add_effect("Single Line", "On", 0, 1000)
+        moving = seq.add_effect("Single Line", "On", 1000, 2000)
+        other_node_fx = seq.add_effect("Single Line", "On", 500, 1500, layer=1)
+        el = seq._effects_element("Single Line")
+        for layer in el.findall("EffectLayer"):
+            for fx in layer.findall("Effect"):
+                layer.remove(fx)
+        strand = ET.SubElement(el, "Strand", {"index": "0"})
+        node = ET.SubElement(strand, "Node", {"index": "12"})
+        node.extend((first, moving))
+        other_node = ET.SubElement(strand, "Node", {"index": "13"})
+        other_node.append(other_node_fx)
+
+        with self.assertRaises(ValueError):
+            seq.update_effect(moving, start=500, end=1500)
+        self.assertEqual(moving.get("startTime"), "1000")
+        seq.update_effect(moving, start=2000, end=3000)
+        self.assertEqual(moving.get("startTime"), "2000")
+
     def test_clear_effects_includes_submodels_and_strands(self):
         seq = xsq.Sequence.new(5)
         seq.add_effect("Single Line", "On", 0, 1000)
@@ -209,8 +230,16 @@ class TestBuilder(unittest.TestCase):
         strand = ET.SubElement(el, "Strand", {"index": "1", "layer": "0"})
         ET.SubElement(strand, "Effect", {"name": "On", "startTime": "0", "endTime": "1000",
                                          "ref": "0", "palette": "0"})
-        self.assertEqual(seq.clear_effects("Single Line", layer=1), 1)
-        self.assertEqual(seq.clear_effects("Single Line", start=0, end=500), 3)
+        node = ET.SubElement(strand, "Node", {"index": "12"})
+        ET.SubElement(node, "Effect", {"name": "On", "startTime": "0", "endTime": "1000",
+                                       "ref": "0", "palette": "0"})
+        upper_strand = ET.SubElement(el, "Strand", {"index": "1", "layer": "1"})
+        upper_node = ET.SubElement(upper_strand, "Node", {"index": "13"})
+        ET.SubElement(upper_node, "Effect", {"name": "On", "startTime": "0", "endTime": "1000",
+                                             "ref": "0", "palette": "0"})
+        self.assertEqual(seq.clear_effects("Single Line", layer=1), 2)
+        self.assertEqual(seq.clear_effects("Single Line", start=0, end=500), 4)
+        self.assertEqual(seq.clear_effects("Single Line"), 0)
         self.assertEqual(list(seq.iter_effects()), [])
 
     def test_backup_written(self):
