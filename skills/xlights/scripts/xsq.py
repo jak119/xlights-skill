@@ -285,8 +285,9 @@ class Sequence:
     @classmethod
     def new(cls, duration_s, frame_ms=50, media="", version="2026.19", author="", song="",
             artist="", album="", comment="", music_url=""):
-        if 1000 % frame_ms and frame_ms not in (15, 30, 60):
-            pass  # unusual but allowed; xLights accepts any ms value
+        frame_ms = int(frame_ms)
+        if frame_ms <= 0:
+            raise ValueError("frame_ms must be positive")
         root = ET.Element("xsequence", {"BaseChannel": "0", "ChanCtrlBasic": "0", "ChanCtrlColor": "0",
                                         "FixedPointTiming": "1", "ModelBlending": "true"})
         head = ET.SubElement(root, "head")
@@ -400,6 +401,8 @@ class Sequence:
 
     def _snap(self, ms):
         f = self.frame_ms
+        if f <= 0:
+            raise ValueError("frame_ms must be positive")
         return int(round(int(ms) / f) * f)
 
     def add_timing(self, name, marks=None, layers=None, fixed=None):
@@ -408,11 +411,17 @@ class Sequence:
                 list of (start, end, label) tuples.
         layers: list of mark-lists for multi-layer (lyric) tracks: [phrases, words, phonemes].
         fixed:  interval in ms for a fixed-interval track (e.g. 500)."""
+        if fixed is not None:
+            if fixed <= 0:
+                raise ValueError("fixed timing interval must be positive")
+            fixed = self._snap(fixed)
+            if fixed <= 0:
+                raise ValueError("fixed timing interval must snap to at least one frame")
         el = self._add_element(name, "timing")
         for l in list(el):
             el.remove(l)
-        if fixed:
-            el.set("fixed", str(self._snap(fixed)))
+        if fixed is not None:
+            el.set("fixed", str(fixed))
             ET.SubElement(el, "EffectLayer")
             return el
         for lm in (layers if layers is not None else [marks or []]):
@@ -989,7 +998,7 @@ def cmd_add_timing(a):
             layers = [[(int(e.get("starttime")), int(e.get("endtime")), e.get("label", ""))
                        for e in l.findall("Effect")] for l in t.findall("EffectLayer")]
             seq.add_timing(a.name or t.get("name"), layers=layers)
-    elif a.fixed:
+    elif a.fixed is not None:
         seq.add_timing(a.name, fixed=a.fixed)
     else:
         seq.add_timing(a.name, marks=[int(x) for x in a.marks.split(",")])
@@ -1000,6 +1009,8 @@ def cmd_add_timing(a):
 def build_color_test(models, colors, hold_s=4.0, frame_ms=50):
     """Sequence that shows each colour at full for `hold_s`, then fades it 100->0 % over
     `hold_s`, on every model at once. A 'Swatches' timing track labels each step."""
+    if frame_ms <= 0:
+        raise ValueError("frame_ms must be positive")
     hold = int(round(hold_s * 1000 / frame_ms)) * frame_ms
     seq = Sequence.new(duration_s=len(colors) * 2 * hold / 1000, frame_ms=frame_ms,
                        comment="Colour test: full then fade for each swatch")
@@ -1084,7 +1095,8 @@ def main(argv=None):
     p.add_argument("--colors"); p.add_argument("--no-backup", action="store_true")
     p.set_defaults(fn=cmd_add_effect)
     p = sub.add_parser("add-timing"); p.add_argument("file"); p.add_argument("--name")
-    p.add_argument("--marks"); p.add_argument("--fixed", type=int); p.add_argument("--xtiming")
+    modes = p.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--marks"); modes.add_argument("--fixed", type=int); modes.add_argument("--xtiming")
     p.add_argument("--no-backup", action="store_true"); p.set_defaults(fn=cmd_add_timing)
     p = sub.add_parser("color-test"); p.add_argument("out"); p.add_argument("--colors", required=True)
     p.add_argument("--show"); p.add_argument("--models"); p.add_argument("--hold", type=float, default=4.0)

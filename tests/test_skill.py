@@ -246,6 +246,31 @@ class TestBuilder(unittest.TestCase):
         fx = seq.add_effect("M", "On", 12, 1013)
         self.assertEqual((fx.get("startTime"), fx.get("endTime")), ("0", "1025"))
 
+    def test_invalid_frame_sizes_are_rejected(self):
+        for frame_ms in (0, -1):
+            with self.subTest(frame_ms=frame_ms):
+                with self.assertRaisesRegex(ValueError, "frame_ms must be positive"):
+                    xsq.Sequence.new(5, frame_ms=frame_ms)
+                with self.assertRaisesRegex(ValueError, "frame_ms must be positive"):
+                    xsq.build_color_test(["M"], ["#FF0000"], frame_ms=frame_ms)
+
+    def test_fixed_timing_must_be_positive_after_snapping(self):
+        seq = xsq.Sequence.new(5)
+        for interval in (0, 1):
+            with self.subTest(interval=interval):
+                with self.assertRaises(ValueError):
+                    seq.add_timing("Invalid", fixed=interval)
+        self.assertNotIn(("timing", "Invalid"), seq.elements())
+
+    def test_add_timing_requires_exactly_one_mode(self):
+        script = str(SKILL / "scripts" / "xsq.py")
+        for options in ([], ["--marks", "0,100", "--fixed", "100"]):
+            with self.subTest(options=options):
+                result = subprocess.run(
+                    [sys.executable, script, "add-timing", str(FIX / "Testing.xsq")] + options,
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+
     def test_value_curve_format(self):
         k, v = xsq.value_curve("Bars", "Bars_Cycles", "Ramp", 10, 50)
         self.assertEqual(k, "E_VALUECURVE_Bars_Cycles")
