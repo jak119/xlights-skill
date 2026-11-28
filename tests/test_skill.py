@@ -123,6 +123,19 @@ class TestValidator(unittest.TestCase):
         for needle in ("not in layout", "ref=99", "overlapping", "E_SLIDER_Bars_Typo"):
             self.assertIn(needle, msgs)
 
+    def test_malformed_effect_times_return_errors(self):
+        seq = xsq.Sequence.new(10)
+        seq.add_model("Single Line")
+        node = seq.add_effect("Single Line", "On", 0, 1000)
+        node.set("startTime", "bad")
+        node.set("endTime", "also-bad")
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "malformed.xsq"
+            seq.save(p, backup=False)
+            msgs = " | ".join(m for _, m in xsq.validate(p, FIX))
+        self.assertIn("startTime", msgs)
+        self.assertIn("endTime", msgs)
+
 
 class TestBuilder(unittest.TestCase):
     def test_build_and_round_trip(self):
@@ -173,6 +186,62 @@ class TestBuilder(unittest.TestCase):
         self.assertEqual(after["Single Line-2"], before["Single Line-2"])
         self.assertEqual(len(list(seq.iter_effects())), 2)
 
+    def test_update_effect_rejects_overlap(self):
+        seq = xsq.Sequence.new(5)
+        seq.add_effect("Single Line", "On", 0, 1000)
+        moving = seq.add_effect("Single Line", "On", 1000, 2000)
+        old_ref = moving.get("ref")
+        with self.assertRaises(ValueError):
+            seq.update_effect(moving, start=500, end=1500,
+                              settings={"E_TEXTCTRL_Eff_On_Start": "50"})
+        self.assertEqual(moving.get("startTime"), "1000")
+        self.assertEqual(moving.get("endTime"), "2000")
+        self.assertEqual(moving.get("ref"), old_ref)
+        seq.update_effect(moving, start=2000, end=3000)
+        self.assertEqual(moving.get("startTime"), "2000")
+
+    def test_update_node_effect_checks_only_same_node(self):
+        seq = xsq.Sequence.new(5)
+        first = seq.add_effect("Single Line", "On", 0, 1000)
+        moving = seq.add_effect("Single Line", "On", 1000, 2000)
+        other_node_fx = seq.add_effect("Single Line", "On", 500, 1500, layer=1)
+        el = seq._effects_element("Single Line")
+        for layer in el.findall("EffectLayer"):
+            for fx in layer.findall("Effect"):
+                layer.remove(fx)
+        strand = ET.SubElement(el, "Strand", {"index": "0"})
+        node = ET.SubElement(strand, "Node", {"index": "12"})
+        node.extend((first, moving))
+        other_node = ET.SubElement(strand, "Node", {"index": "13"})
+        other_node.append(other_node_fx)
+
+        with self.assertRaises(ValueError):
+            seq.update_effect(moving, start=500, end=1500)
+        self.assertEqual(moving.get("startTime"), "1000")
+        seq.update_effect(moving, start=2000, end=3000)
+        self.assertEqual(moving.get("startTime"), "2000")
+
+    def test_clear_effects_includes_submodels_and_strands(self):
+        seq = xsq.Sequence.new(5)
+        seq.add_effect("Single Line", "On", 0, 1000)
+        seq.add_effect("Single Line", "On", 0, 1000, submodel="Left Half")
+        seq.add_effect("Single Line", "On", 0, 1000, layer=1, submodel="Left Half")
+        el = seq._effects_element("Single Line")
+        strand = ET.SubElement(el, "Strand", {"index": "1", "layer": "0"})
+        ET.SubElement(strand, "Effect", {"name": "On", "startTime": "0", "endTime": "1000",
+                                         "ref": "0", "palette": "0"})
+        node = ET.SubElement(strand, "Node", {"index": "12"})
+        ET.SubElement(node, "Effect", {"name": "On", "startTime": "0", "endTime": "1000",
+                                       "ref": "0", "palette": "0"})
+        upper_strand = ET.SubElement(el, "Strand", {"index": "1", "layer": "1"})
+        upper_node = ET.SubElement(upper_strand, "Node", {"index": "13"})
+        ET.SubElement(upper_node, "Effect", {"name": "On", "startTime": "0", "endTime": "1000",
+                                             "ref": "0", "palette": "0"})
+        self.assertEqual(seq.clear_effects("Single Line", layer=1), 2)
+        self.assertEqual(seq.clear_effects("Single Line", start=0, end=500), 4)
+        self.assertEqual(seq.clear_effects("Single Line"), 0)
+        self.assertEqual(list(seq.iter_effects()), [])
+
     def test_backup_written(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "s.xsq"
@@ -180,10 +249,56 @@ class TestBuilder(unittest.TestCase):
             xsq.Sequence.load(p).save()
             self.assertEqual(len(list(Path(td).glob("s.*.agentbak"))), 1)
 
+    def test_same_second_backups_are_unique(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "s.xsq"
+            seq = xsq.Sequence.new(5)
+            seq.save(p, backup=False)
+            initial = p.read_bytes()
+            old_strftime = xsq.time.strftime
+            xsq.time.strftime = lambda *_args, **_kwargs: "20261127-193300"
+            try:
+                loaded = xsq.Sequence.load(p)
+                loaded.save()
+                before_second_save = p.read_bytes()
+                loaded.set_head("comment", "second version")
+                loaded.save()
+            finally:
+                xsq.time.strftime = old_strftime
+            backups = sorted(Path(td).glob("s.*.agentbak"))
+            self.assertEqual(len(backups), 2)
+            self.assertEqual([backup.read_bytes() for backup in backups],
+                             [initial, before_second_save])
+
     def test_times_snap_to_frames(self):
         seq = xsq.Sequence.new(5, frame_ms=25)
         fx = seq.add_effect("M", "On", 12, 1013)
         self.assertEqual((fx.get("startTime"), fx.get("endTime")), ("0", "1025"))
+
+    def test_invalid_frame_sizes_are_rejected(self):
+        for frame_ms in (0, -1):
+            with self.subTest(frame_ms=frame_ms):
+                with self.assertRaisesRegex(ValueError, "frame_ms must be positive"):
+                    xsq.Sequence.new(5, frame_ms=frame_ms)
+                with self.assertRaisesRegex(ValueError, "frame_ms must be positive"):
+                    xsq.build_color_test(["M"], ["#FF0000"], frame_ms=frame_ms)
+
+    def test_fixed_timing_must_be_positive_after_snapping(self):
+        seq = xsq.Sequence.new(5)
+        for interval in (0, 1):
+            with self.subTest(interval=interval):
+                with self.assertRaises(ValueError):
+                    seq.add_timing("Invalid", fixed=interval)
+        self.assertNotIn(("timing", "Invalid"), seq.elements())
+
+    def test_add_timing_requires_exactly_one_mode(self):
+        script = str(SKILL / "scripts" / "xsq.py")
+        for options in ([], ["--marks", "0,100", "--fixed", "100"]):
+            with self.subTest(options=options):
+                result = subprocess.run(
+                    [sys.executable, script, "add-timing", str(FIX / "Testing.xsq")] + options,
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
 
     def test_value_curve_format(self):
         k, v = xsq.value_curve("Bars", "Bars_Cycles", "Ramp", 10, 50)
