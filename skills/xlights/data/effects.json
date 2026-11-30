@@ -1,7 +1,7 @@
 {
- "_source": "xLights resources/effectmetadata @ 2026.20 (c86999e 2026-11-12)",
- "_release": "2026.20",
- "_commit": "c86999e87f252a2ba7ad520580b134d36e434653",
+ "_source": "xLights resources/effectmetadata @ 2026.21 (a123de0 2026-11-24)",
+ "_release": "2026.21",
+ "_commit": "a123de002e04b9fe9a8e56a7da92ebbf831615ba",
  "effects": {
   "Adjust": {
    "file": "references/effects/Adjust.md",
