@@ -7,8 +7,8 @@ XML: `<Effect name="Moving Head" .../>`. Settings go in `<EffectDB>`; colours in
 - `E_NOTEBOOK2` = one of 'Color', 'ColorWheel' (default 'Color').
   - ColorWheel: `E_CHECKBOX_AUTO_SHUTTER`
 - `E_NOTEBOOK1` = one of 'Position', 'Dimmer', 'Pathing', 'Pattern', 'Control', 'Link', 'Status' (default 'Position').
-  - Position: `E_TEXTCTRL_MHPan`, `E_TEXTCTRL_MHTilt`, `E_TEXTCTRL_MHPanOffset`, `E_TEXTCTRL_MHTiltOffset`, `E_SLIDER_MHGroupings`, `E_TEXTCTRL_MHCycles`
-  - Pathing: `E_TEXTCTRL_MHPathDef`, `E_TEXTCTRL_MHPathScale`, `E_TEXTCTRL_MHTimeOffset`, `E_CHECKBOX_MHIgnorePan`, `E_CHECKBOX_MHIgnoreTilt`
+  - Position: `E_SLIDER_MHPan`, `E_SLIDER_MHTilt`, `E_SLIDER_MHPanOffset`, `E_SLIDER_MHTiltOffset`, `E_SLIDER_MHGroupings`, `E_SLIDER_MHCycles`
+  - Pathing: `E_TEXTCTRL_MHPathDef`, `E_SLIDER_MHPathScale`, `E_SLIDER_MHTimeOffset`, `E_CHECKBOX_MHIgnorePan`, `E_CHECKBOX_MHIgnoreTilt`
   - Pattern: `E_CHECKBOX_MHPatternEnable`, `E_CHOICE_MHPattern`, `E_SLIDER_MHPatternWidth`, `E_SLIDER_MHPatternHeight`, `E_SLIDER_MHPatternXOffset`, `E_SLIDER_MHPatternYOffset`, `E_SLIDER_MHPatternRotation`, `E_SLIDER_MHPatternStartOffset`, `E_SLIDER_MHPatternPhaseOffset`, `E_SLIDER_MHPatternXFreq`, `E_SLIDER_MHPatternYFreq`, `E_SLIDER_MHPatternXPhase`, `E_SLIDER_MHPatternYPhase`
   - Control: `E_CHECKBOX_AUTO_SHUTTER`, `E_CHECKBOX_MHShutterEnable`
   - Link: `E_CHECKBOX_MHLinkToNext`
@@ -17,15 +17,15 @@ XML: `<Effect name="Moving Head" .../>`. Settings go in `<EffectDB>`; colours in
 
 | Key | Type | Default | Range / options | Notes |
 |---|---|---|---|---|
-| `E_TEXTCTRL_MHPan` | float | 0.0 | -180 .. 180 (raw -1800 .. 1800, divisor 10) | [VC: `E_VALUECURVE_MHPan`] [float text with 1 decimal(s) (e.g. 1.0)] The horizontal pan angle in degrees for the moving head fixture. Controls left/right beam positioning. |
-| `E_TEXTCTRL_MHTilt` | float | 0.0 | -180 .. 180 (raw -1800 .. 1800, divisor 10) | [VC: `E_VALUECURVE_MHTilt`] [float text with 1 decimal(s) (e.g. 1.0)] The vertical tilt angle in degrees for the moving head fixture. Controls up/down beam positioning. |
-| `E_TEXTCTRL_MHPanOffset` | float | 0.0 | -180 .. 180 (raw -1800 .. 1800, divisor 10) | [VC: `E_VALUECURVE_MHPanOffset`] [float text with 1 decimal(s) (e.g. 1.0)] Pan offset in degrees applied incrementally across grouped fixtures, fanning them apart horizontally. Creates a spread effect when multiple heads are grouped. |
-| `E_TEXTCTRL_MHTiltOffset` | float | 0.0 | -180 .. 180 (raw -1800 .. 1800, divisor 10) | [VC: `E_VALUECURVE_MHTiltOffset`] [float text with 1 decimal(s) (e.g. 1.0)] Tilt offset in degrees applied incrementally across grouped fixtures, fanning them apart vertically. Creates a spread effect when multiple heads are grouped. |
+| `E_SLIDER_MHPan` | float | 0 | -180 .. 180 (raw -1800 .. 1800, divisor 10) | [VC: `E_VALUECURVE_MHPan`] [raw int = value x 10 (e.g. 1.0 -> 10)] The horizontal pan angle in degrees for the moving head fixture. Controls left/right beam positioning. |
+| `E_SLIDER_MHTilt` | float | 0 | -180 .. 180 (raw -1800 .. 1800, divisor 10) | [VC: `E_VALUECURVE_MHTilt`] [raw int = value x 10 (e.g. 1.0 -> 10)] The vertical tilt angle in degrees for the moving head fixture. Controls up/down beam positioning. |
+| `E_SLIDER_MHPanOffset` | float | 0 | -180 .. 180 (raw -1800 .. 1800, divisor 10) | [VC: `E_VALUECURVE_MHPanOffset`] [raw int = value x 10 (e.g. 1.0 -> 10)] Pan offset in degrees applied incrementally across grouped fixtures, fanning them apart horizontally. Creates a spread effect when multiple heads are grouped. |
+| `E_SLIDER_MHTiltOffset` | float | 0 | -180 .. 180 (raw -1800 .. 1800, divisor 10) | [VC: `E_VALUECURVE_MHTiltOffset`] [raw int = value x 10 (e.g. 1.0 -> 10)] Tilt offset in degrees applied incrementally across grouped fixtures, fanning them apart vertically. Creates a spread effect when multiple heads are grouped. |
 | `E_SLIDER_MHGroupings` | int | 1 | 1 .. 6 | [VC: `E_VALUECURVE_MHGroupings`] Number of fixture groupings for fan offset distribution. Fixtures within the same group share the same pan/tilt, with fan offsets applied between groups. |
-| `E_TEXTCTRL_MHCycles` | float | 0.1 | 0 .. 10 (raw 0 .. 100, divisor 10) | [float text with 1 decimal(s) (e.g. 1.0)] Number of full movement cycles to complete over the effect duration. Controls how many times a pathing animation repeats. |
+| `E_SLIDER_MHCycles` | float | 1 | 0 .. 10 (raw 0 .. 100, divisor 10) | [raw int = value x 10 (e.g. 1.0 -> 10)] Number of full movement cycles to complete over the effect duration. Controls how many times a pathing animation repeats. |
 | `E_TEXTCTRL_MHPathDef` | string |  |  | Encoded definition string for the movement path. Defines waypoints and curves that the moving head beam follows over time. |
-| `E_TEXTCTRL_MHPathScale` | float | 0.0 | -10 .. 10 (raw -100 .. 100, divisor 10) | [VC: `E_VALUECURVE_MHPathScale`] [float text with 1 decimal(s) (e.g. 1.0)] Scales the size of the movement path. Positive values enlarge the path, negative values shrink it, and zero uses the default size. |
-| `E_TEXTCTRL_MHTimeOffset` | float | 0.0 | -100 .. 100 (raw -1000 .. 1000, divisor 10) | [VC: `E_VALUECURVE_MHTimeOffset`] [float text with 1 decimal(s) (e.g. 1.0)] Shifts the starting point in time along the movement path. Use to stagger multiple fixtures following the same path at different phases. |
+| `E_SLIDER_MHPathScale` | float | 0 | -10 .. 10 (raw -100 .. 100, divisor 10) | [VC: `E_VALUECURVE_MHPathScale`] [raw int = value x 10 (e.g. 1.0 -> 10)] Scales the size of the movement path. Positive values enlarge the path, negative values shrink it, and zero uses the default size. |
+| `E_SLIDER_MHTimeOffset` | float | 0 | -100 .. 100 (raw -1000 .. 1000, divisor 10) | [VC: `E_VALUECURVE_MHTimeOffset`] [raw int = value x 10 (e.g. 1.0 -> 10)] Shifts the starting point in time along the movement path. Use to stagger multiple fixtures following the same path at different phases. |
 | `E_CHECKBOX_MHIgnorePan` | bool | 0 |  | When enabled, the pan component of the path is ignored, keeping the fixture at its current horizontal position while only tilt changes. |
 | `E_CHECKBOX_MHIgnoreTilt` | bool | 0 |  | When enabled, the tilt component of the path is ignored, keeping the fixture at its current vertical position while only pan changes. |
 | `E_CHECKBOX_AUTO_SHUTTER` | bool | 0 |  | When enabled, the fixture shutter automatically opens when the dimmer is above zero and closes when the dimmer is zero, preventing unwanted light leaks during repositioning. |
