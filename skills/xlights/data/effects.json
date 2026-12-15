@@ -1,7 +1,7 @@
 {
- "_source": "xLights resources/effectmetadata @ 2026.20 (c86999e 2026-11-12)",
- "_release": "2026.20",
- "_commit": "c86999e87f252a2ba7ad520580b134d36e434653",
+ "_source": "xLights resources/effectmetadata @ 2026.22 (262c77a 2026-12-08)",
+ "_release": "2026.22",
+ "_commit": "262c77a0cd5739dc6a7bfb1a5eb53cccaf6fc006",
  "effects": {
   "Adjust": {
    "file": "references/effects/Adjust.md",
@@ -4084,60 +4084,60 @@
    "properties": [
     {
      "id": "MHPan",
-     "key": "E_TEXTCTRL_MHPan",
+     "key": "E_SLIDER_MHPan",
      "label": "Pan (deg)",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "The horizontal pan angle in degrees for the moving head fixture. Controls left/right beam positioning.",
      "min": -1800,
      "max": 1800,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -180.0,
      "valueMax": 180.0,
      "valueCurve": "E_VALUECURVE_MHPan"
     },
     {
      "id": "MHTilt",
-     "key": "E_TEXTCTRL_MHTilt",
+     "key": "E_SLIDER_MHTilt",
      "label": "Tilt (deg)",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "The vertical tilt angle in degrees for the moving head fixture. Controls up/down beam positioning.",
      "min": -1800,
      "max": 1800,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -180.0,
      "valueMax": 180.0,
      "valueCurve": "E_VALUECURVE_MHTilt"
     },
     {
      "id": "MHPanOffset",
-     "key": "E_TEXTCTRL_MHPanOffset",
+     "key": "E_SLIDER_MHPanOffset",
      "label": "Fan Pan",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "Pan offset in degrees applied incrementally across grouped fixtures, fanning them apart horizontally. Creates a spread effect when multiple heads are grouped.",
      "min": -1800,
      "max": 1800,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -180.0,
      "valueMax": 180.0,
      "valueCurve": "E_VALUECURVE_MHPanOffset"
     },
     {
      "id": "MHTiltOffset",
-     "key": "E_TEXTCTRL_MHTiltOffset",
+     "key": "E_SLIDER_MHTiltOffset",
      "label": "Fan Tilt",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "Tilt offset in degrees applied incrementally across grouped fixtures, fanning them apart vertically. Creates a spread effect when multiple heads are grouped.",
      "min": -1800,
      "max": 1800,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -180.0,
      "valueMax": 180.0,
      "valueCurve": "E_VALUECURVE_MHTiltOffset"
@@ -4155,15 +4155,15 @@
     },
     {
      "id": "MHCycles",
-     "key": "E_TEXTCTRL_MHCycles",
+     "key": "E_SLIDER_MHCycles",
      "label": "Cycles",
      "type": "float",
-     "default": "0.1",
+     "default": 1,
      "description": "Number of full movement cycles to complete over the effect duration. Controls how many times a pathing animation repeats.",
      "min": 0,
      "max": 100,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": 0.0,
      "valueMax": 10.0
     },
@@ -4177,30 +4177,30 @@
     },
     {
      "id": "MHPathScale",
-     "key": "E_TEXTCTRL_MHPathScale",
+     "key": "E_SLIDER_MHPathScale",
      "label": "Scale",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "Scales the size of the movement path. Positive values enlarge the path, negative values shrink it, and zero uses the default size.",
      "min": -100,
      "max": 100,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -10.0,
      "valueMax": 10.0,
      "valueCurve": "E_VALUECURVE_MHPathScale"
     },
     {
      "id": "MHTimeOffset",
-     "key": "E_TEXTCTRL_MHTimeOffset",
+     "key": "E_SLIDER_MHTimeOffset",
      "label": "Time Offset",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "Shifts the starting point in time along the movement path. Use to stagger multiple fixtures following the same path at different phases.",
      "min": -1000,
      "max": 1000,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -100.0,
      "valueMax": 100.0,
      "valueCurve": "E_VALUECURVE_MHTimeOffset"
@@ -4480,18 +4480,18 @@
      "default": "Position",
      "tabs": {
       "Position": [
-       "E_TEXTCTRL_MHPan",
-       "E_TEXTCTRL_MHTilt",
-       "E_TEXTCTRL_MHPanOffset",
-       "E_TEXTCTRL_MHTiltOffset",
+       "E_SLIDER_MHPan",
+       "E_SLIDER_MHTilt",
+       "E_SLIDER_MHPanOffset",
+       "E_SLIDER_MHTiltOffset",
        "E_SLIDER_MHGroupings",
-       "E_TEXTCTRL_MHCycles"
+       "E_SLIDER_MHCycles"
       ],
       "Dimmer": [],
       "Pathing": [
        "E_TEXTCTRL_MHPathDef",
-       "E_TEXTCTRL_MHPathScale",
-       "E_TEXTCTRL_MHTimeOffset",
+       "E_SLIDER_MHPathScale",
+       "E_SLIDER_MHTimeOffset",
        "E_CHECKBOX_MHIgnorePan",
        "E_CHECKBOX_MHIgnoreTilt"
       ],
@@ -8185,6 +8185,7 @@
       "Per Preview",
       "As Pixel"
      ],
+     "dynamicOptions": "bufferStyles",
      "omitIfDefault": true
     },
     {
@@ -8419,7 +8420,7 @@
     "Z Rotation is 0-100 (percentage of turn) while X/Y Rotation are 0-360 degrees \u2014 this asymmetry is intentional and preserved from the legacy panel.",
     "SLIDER_Zoom and SLIDER_Rotations are stored with divisor 10: the UI shows 1.0x / 0.0 rotations while the int value is 10 / 0.",
     "The Roto-Zoom preset dropdown is NOT serialized \u2014 selecting an entry writes preset values into the other Roto-Zoom sliders and VCs, then resets itself to blank. Handled as a subclass custom.",
-    "SubBufferPanel is a live-preview rectangle editor; serialized as B_CUSTOM_SubBuffer with a compact 'x1 y1 x2 y2' string."
+    "SubBufferPanel is a live-preview rectangle editor; serialized as B_CUSTOM_SubBuffer: up to six fields joined by a lowercase 'x' (left x bottom x right x top x centre-x offset x centre-y offset, percentages; e.g. '0x0x50x100'), any of which may be a value curve string (SubBufferSpec::Parse in PixelBuffer.cpp)."
    ]
   },
   "Color": {
