@@ -1,7 +1,7 @@
 {
- "_source": "xLights resources/effectmetadata @ 2026.20 (c86999e 2026-11-12)",
- "_release": "2026.20",
- "_commit": "c86999e87f252a2ba7ad520580b134d36e434653",
+ "_source": "xLights resources/effectmetadata @ 2026.23 (c21d70e 2026-12-17)",
+ "_release": "2026.23",
+ "_commit": "c21d70e965dd328aee0deaf51e8b5e87f96dc31e",
  "effects": {
   "Adjust": {
    "file": "references/effects/Adjust.md",
@@ -4084,60 +4084,60 @@
    "properties": [
     {
      "id": "MHPan",
-     "key": "E_TEXTCTRL_MHPan",
+     "key": "E_SLIDER_MHPan",
      "label": "Pan (deg)",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "The horizontal pan angle in degrees for the moving head fixture. Controls left/right beam positioning.",
      "min": -1800,
      "max": 1800,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -180.0,
      "valueMax": 180.0,
      "valueCurve": "E_VALUECURVE_MHPan"
     },
     {
      "id": "MHTilt",
-     "key": "E_TEXTCTRL_MHTilt",
+     "key": "E_SLIDER_MHTilt",
      "label": "Tilt (deg)",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "The vertical tilt angle in degrees for the moving head fixture. Controls up/down beam positioning.",
      "min": -1800,
      "max": 1800,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -180.0,
      "valueMax": 180.0,
      "valueCurve": "E_VALUECURVE_MHTilt"
     },
     {
      "id": "MHPanOffset",
-     "key": "E_TEXTCTRL_MHPanOffset",
+     "key": "E_SLIDER_MHPanOffset",
      "label": "Fan Pan",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "Pan offset in degrees applied incrementally across grouped fixtures, fanning them apart horizontally. Creates a spread effect when multiple heads are grouped.",
      "min": -1800,
      "max": 1800,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -180.0,
      "valueMax": 180.0,
      "valueCurve": "E_VALUECURVE_MHPanOffset"
     },
     {
      "id": "MHTiltOffset",
-     "key": "E_TEXTCTRL_MHTiltOffset",
+     "key": "E_SLIDER_MHTiltOffset",
      "label": "Fan Tilt",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "Tilt offset in degrees applied incrementally across grouped fixtures, fanning them apart vertically. Creates a spread effect when multiple heads are grouped.",
      "min": -1800,
      "max": 1800,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -180.0,
      "valueMax": 180.0,
      "valueCurve": "E_VALUECURVE_MHTiltOffset"
@@ -4155,15 +4155,15 @@
     },
     {
      "id": "MHCycles",
-     "key": "E_TEXTCTRL_MHCycles",
+     "key": "E_SLIDER_MHCycles",
      "label": "Cycles",
      "type": "float",
-     "default": "0.1",
+     "default": 1,
      "description": "Number of full movement cycles to complete over the effect duration. Controls how many times a pathing animation repeats.",
      "min": 0,
      "max": 100,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": 0.0,
      "valueMax": 10.0
     },
@@ -4177,30 +4177,30 @@
     },
     {
      "id": "MHPathScale",
-     "key": "E_TEXTCTRL_MHPathScale",
+     "key": "E_SLIDER_MHPathScale",
      "label": "Scale",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "Scales the size of the movement path. Positive values enlarge the path, negative values shrink it, and zero uses the default size.",
      "min": -100,
      "max": 100,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -10.0,
      "valueMax": 10.0,
      "valueCurve": "E_VALUECURVE_MHPathScale"
     },
     {
      "id": "MHTimeOffset",
-     "key": "E_TEXTCTRL_MHTimeOffset",
+     "key": "E_SLIDER_MHTimeOffset",
      "label": "Time Offset",
      "type": "float",
-     "default": "0.0",
+     "default": 0,
      "description": "Shifts the starting point in time along the movement path. Use to stagger multiple fixtures following the same path at different phases.",
      "min": -1000,
      "max": 1000,
      "divisor": 10,
-     "encoding": "float text with 1 decimal(s) (e.g. 1.0)",
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
      "valueMin": -100.0,
      "valueMax": 100.0,
      "valueCurve": "E_VALUECURVE_MHTimeOffset"
@@ -4236,6 +4236,305 @@
      "type": "bool",
      "default": 0,
      "description": "Holds the fixture shutter open at the model's Shutter On value for the whole effect. Auto Shutter still takes over when it is active."
+    },
+    {
+     "id": "MHZoomEnable",
+     "key": "E_CHECKBOX_MHZoomEnable",
+     "label": "Set Zoom",
+     "type": "bool",
+     "default": 0,
+     "description": "Drives the fixture's zoom channel. Needs a Zoom channel on the model."
+    },
+    {
+     "id": "MHZoom",
+     "key": "E_SLIDER_MHZoom",
+     "label": "Zoom (%)",
+     "type": "int",
+     "default": 50,
+     "description": "Beam size in percent of the fixture's zoom range: 0 is its narrowest beam, 100 its widest.",
+     "min": 0,
+     "max": 100,
+     "vcMin": 0,
+     "vcMax": 100,
+     "valueCurve": "E_VALUECURVE_MHZoom"
+    },
+    {
+     "id": "MHIrisEnable",
+     "key": "E_CHECKBOX_MHIrisEnable",
+     "label": "Set Iris",
+     "type": "bool",
+     "default": 0,
+     "description": "Drives the fixture's iris channel. Needs an Iris channel on the model."
+    },
+    {
+     "id": "MHIris",
+     "key": "E_SLIDER_MHIris",
+     "label": "Iris (% open)",
+     "type": "int",
+     "default": 100,
+     "description": "How far open the iris is: 100 is fully open.",
+     "min": 0,
+     "max": 100,
+     "vcMin": 0,
+     "vcMax": 100,
+     "valueCurve": "E_VALUECURVE_MHIris"
+    },
+    {
+     "id": "MHFocusEnable",
+     "key": "E_CHECKBOX_MHFocusEnable",
+     "label": "Set Focus",
+     "type": "bool",
+     "default": 0,
+     "description": "Drives the fixture's focus channel. Needs a Focus channel on the model."
+    },
+    {
+     "id": "MHFocus",
+     "key": "E_SLIDER_MHFocus",
+     "label": "Focus (%)",
+     "type": "int",
+     "default": 50,
+     "description": "Position along the focus travel. The preview is sharpest at the model's Focus Sharp point.",
+     "min": 0,
+     "max": 100,
+     "vcMin": 0,
+     "vcMax": 100,
+     "valueCurve": "E_VALUECURVE_MHFocus"
+    },
+    {
+     "id": "MHFrostEnable",
+     "key": "E_CHECKBOX_MHFrostEnable",
+     "label": "Set Frost",
+     "type": "bool",
+     "default": 0,
+     "description": "Drives the fixture's frost channel. Needs a Frost channel on the model."
+    },
+    {
+     "id": "MHFrost",
+     "key": "E_SLIDER_MHFrost",
+     "label": "Frost (%)",
+     "type": "int",
+     "default": 0,
+     "description": "Amount of frost: softens and widens the beam.",
+     "min": 0,
+     "max": 100,
+     "vcMin": 0,
+     "vcMax": 100,
+     "valueCurve": "E_VALUECURVE_MHFrost"
+    },
+    {
+     "id": "MHStrobeEnable",
+     "key": "E_CHECKBOX_MHStrobeEnable",
+     "label": "Set Strobe",
+     "type": "bool",
+     "default": 0,
+     "description": "Writes a strobe rate to the shutter. Needs a Strobe range in the model's Shutter Ranges."
+    },
+    {
+     "id": "MHStrobe",
+     "key": "E_SLIDER_MHStrobe",
+     "label": "Strobe (Hz)",
+     "type": "float",
+     "default": 50,
+     "description": "Strobe rate in flashes per second, clamped to the fixture's strobe range. 0 holds the shutter open.",
+     "min": 0,
+     "max": 500,
+     "divisor": 10,
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
+     "valueMin": 0.0,
+     "valueMax": 50.0,
+     "valueCurve": "E_VALUECURVE_MHStrobe"
+    },
+    {
+     "id": "MHGobo1Enable",
+     "key": "E_CHECKBOX_MHGobo1Enable",
+     "label": "Set Gobo 1",
+     "type": "bool",
+     "default": 0,
+     "description": "Selects a gobo on the fixture's gobo wheel 1. Needs gobo wheel 1 on the model."
+    },
+    {
+     "id": "MHGobo1",
+     "key": "E_TEXTCTRL_MHGobo1",
+     "label": "Gobo 1",
+     "type": "enum",
+     "default": "",
+     "description": "The gobo slot to show, by the name the model's gobo wheel 1 gives it (or its 1-based number).",
+     "options": [],
+     "dynamicOptions": "goboSlots1"
+    },
+    {
+     "id": "MHGobo1RotateEnable",
+     "key": "E_CHECKBOX_MHGobo1RotateEnable",
+     "label": "Rotate Gobo 1",
+     "type": "bool",
+     "default": 0,
+     "description": "Turns gobo wheel 1's gobo. Needs a rotation channel on that wheel."
+    },
+    {
+     "id": "MHGobo1Rotate",
+     "key": "E_SLIDER_MHGobo1Rotate",
+     "label": "Gobo 1 Rotate (rpm)",
+     "type": "float",
+     "default": 0,
+     "description": "Gobo rotation in revolutions per minute; negative turns counter-clockwise, 0 indexes the gobo to 0 degrees. Clamped to the fixture's speeds.",
+     "min": -1200,
+     "max": 1200,
+     "divisor": 10,
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
+     "valueMin": -120.0,
+     "valueMax": 120.0,
+     "valueCurve": "E_VALUECURVE_MHGobo1Rotate"
+    },
+    {
+     "id": "MHGobo1ShakeEnable",
+     "key": "E_CHECKBOX_MHGobo1ShakeEnable",
+     "label": "Shake Gobo 1",
+     "type": "bool",
+     "default": 0,
+     "description": "Shakes the selected gobo. Needs a shake range for that slot on gobo wheel 1."
+    },
+    {
+     "id": "MHGobo1Shake",
+     "key": "E_SLIDER_MHGobo1Shake",
+     "label": "Gobo 1 Shake (Hz)",
+     "type": "float",
+     "default": 50,
+     "description": "Gobo shake rate in shakes per second, clamped to the fixture's shake range for the slot.",
+     "min": 0,
+     "max": 200,
+     "divisor": 10,
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
+     "valueMin": 0.0,
+     "valueMax": 20.0,
+     "valueCurve": "E_VALUECURVE_MHGobo1Shake"
+    },
+    {
+     "id": "MHGobo2Enable",
+     "key": "E_CHECKBOX_MHGobo2Enable",
+     "label": "Set Gobo 2",
+     "type": "bool",
+     "default": 0,
+     "description": "Selects a gobo on the fixture's gobo wheel 2. Needs gobo wheel 2 on the model."
+    },
+    {
+     "id": "MHGobo2",
+     "key": "E_TEXTCTRL_MHGobo2",
+     "label": "Gobo 2",
+     "type": "enum",
+     "default": "",
+     "description": "The gobo slot to show, by the name the model's gobo wheel 2 gives it (or its 1-based number).",
+     "options": [],
+     "dynamicOptions": "goboSlots2"
+    },
+    {
+     "id": "MHGobo2RotateEnable",
+     "key": "E_CHECKBOX_MHGobo2RotateEnable",
+     "label": "Rotate Gobo 2",
+     "type": "bool",
+     "default": 0,
+     "description": "Turns gobo wheel 2's gobo. Needs a rotation channel on that wheel."
+    },
+    {
+     "id": "MHGobo2Rotate",
+     "key": "E_SLIDER_MHGobo2Rotate",
+     "label": "Gobo 2 Rotate (rpm)",
+     "type": "float",
+     "default": 0,
+     "description": "Gobo rotation in revolutions per minute; negative turns counter-clockwise, 0 indexes the gobo to 0 degrees. Clamped to the fixture's speeds.",
+     "min": -1200,
+     "max": 1200,
+     "divisor": 10,
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
+     "valueMin": -120.0,
+     "valueMax": 120.0,
+     "valueCurve": "E_VALUECURVE_MHGobo2Rotate"
+    },
+    {
+     "id": "MHGobo2ShakeEnable",
+     "key": "E_CHECKBOX_MHGobo2ShakeEnable",
+     "label": "Shake Gobo 2",
+     "type": "bool",
+     "default": 0,
+     "description": "Shakes the selected gobo. Needs a shake range for that slot on gobo wheel 2."
+    },
+    {
+     "id": "MHGobo2Shake",
+     "key": "E_SLIDER_MHGobo2Shake",
+     "label": "Gobo 2 Shake (Hz)",
+     "type": "float",
+     "default": 50,
+     "description": "Gobo shake rate in shakes per second, clamped to the fixture's shake range for the slot.",
+     "min": 0,
+     "max": 200,
+     "divisor": 10,
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
+     "valueMin": 0.0,
+     "valueMax": 20.0,
+     "valueCurve": "E_VALUECURVE_MHGobo2Shake"
+    },
+    {
+     "id": "MHPrismEnable",
+     "key": "E_CHECKBOX_MHPrismEnable",
+     "label": "Set Prism",
+     "type": "bool",
+     "default": 0,
+     "description": "Puts a prism slot in the beam (or takes it out). Needs a prism channel on the model."
+    },
+    {
+     "id": "MHPrism",
+     "key": "E_TEXTCTRL_MHPrism",
+     "label": "Prism",
+     "type": "enum",
+     "default": "",
+     "description": "The prism slot, by the name the model gives it (or its 1-based number); \"Off\" picks the slot with no prism.",
+     "options": [],
+     "dynamicOptions": "prismSlots"
+    },
+    {
+     "id": "MHPrismRotateEnable",
+     "key": "E_CHECKBOX_MHPrismRotateEnable",
+     "label": "Rotate Prism",
+     "type": "bool",
+     "default": 0,
+     "description": "Turns the prism. Needs a prism rotation channel."
+    },
+    {
+     "id": "MHPrismRotate",
+     "key": "E_SLIDER_MHPrismRotate",
+     "label": "Prism Rotate (rpm)",
+     "type": "float",
+     "default": 0,
+     "description": "Prism rotation in revolutions per minute; negative turns counter-clockwise, 0 indexes it to 0 degrees. Clamped to the fixture's speeds.",
+     "min": -1200,
+     "max": 1200,
+     "divisor": 10,
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
+     "valueMin": -120.0,
+     "valueMax": 120.0,
+     "valueCurve": "E_VALUECURVE_MHPrismRotate"
+    },
+    {
+     "id": "MHColorScrollEnable",
+     "key": "E_CHECKBOX_MHColorScrollEnable",
+     "label": "Scroll Color Wheel",
+     "type": "bool",
+     "default": 0,
+     "description": "Spins the colour wheel continuously, overriding the colour. Needs a scroll range on the model's colour wheel."
+    },
+    {
+     "id": "MHColorScroll",
+     "key": "E_SLIDER_MHColorScroll",
+     "label": "Color Scroll (rpm)",
+     "type": "float",
+     "default": 100,
+     "description": "Colour wheel speed in turns per minute; negative turns it backwards. Clamped to the fixture's scroll speeds.",
+     "min": -1200,
+     "max": 1200,
+     "divisor": 10,
+     "encoding": "raw int = value x 10 (e.g. 1.0 -> 10)",
+     "valueMin": -120.0,
+     "valueMax": 120.0,
+     "valueCurve": "E_VALUECURVE_MHColorScroll"
     },
     {
      "id": "MHPatternEnable",
@@ -4474,24 +4773,25 @@
       "Pathing",
       "Pattern",
       "Control",
+      "Beam",
       "Link",
       "Status"
      ],
      "default": "Position",
      "tabs": {
       "Position": [
-       "E_TEXTCTRL_MHPan",
-       "E_TEXTCTRL_MHTilt",
-       "E_TEXTCTRL_MHPanOffset",
-       "E_TEXTCTRL_MHTiltOffset",
+       "E_SLIDER_MHPan",
+       "E_SLIDER_MHTilt",
+       "E_SLIDER_MHPanOffset",
+       "E_SLIDER_MHTiltOffset",
        "E_SLIDER_MHGroupings",
-       "E_TEXTCTRL_MHCycles"
+       "E_SLIDER_MHCycles"
       ],
       "Dimmer": [],
       "Pathing": [
        "E_TEXTCTRL_MHPathDef",
-       "E_TEXTCTRL_MHPathScale",
-       "E_TEXTCTRL_MHTimeOffset",
+       "E_SLIDER_MHPathScale",
+       "E_SLIDER_MHTimeOffset",
        "E_CHECKBOX_MHIgnorePan",
        "E_CHECKBOX_MHIgnoreTilt"
       ],
@@ -4513,6 +4813,36 @@
       "Control": [
        "E_CHECKBOX_AUTO_SHUTTER",
        "E_CHECKBOX_MHShutterEnable"
+      ],
+      "Beam": [
+       "E_CHECKBOX_MHZoomEnable",
+       "E_SLIDER_MHZoom",
+       "E_CHECKBOX_MHIrisEnable",
+       "E_SLIDER_MHIris",
+       "E_CHECKBOX_MHFocusEnable",
+       "E_SLIDER_MHFocus",
+       "E_CHECKBOX_MHFrostEnable",
+       "E_SLIDER_MHFrost",
+       "E_CHECKBOX_MHStrobeEnable",
+       "E_SLIDER_MHStrobe",
+       "E_CHECKBOX_MHGobo1Enable",
+       "E_TEXTCTRL_MHGobo1",
+       "E_CHECKBOX_MHGobo1RotateEnable",
+       "E_SLIDER_MHGobo1Rotate",
+       "E_CHECKBOX_MHGobo1ShakeEnable",
+       "E_SLIDER_MHGobo1Shake",
+       "E_CHECKBOX_MHGobo2Enable",
+       "E_TEXTCTRL_MHGobo2",
+       "E_CHECKBOX_MHGobo2RotateEnable",
+       "E_SLIDER_MHGobo2Rotate",
+       "E_CHECKBOX_MHGobo2ShakeEnable",
+       "E_SLIDER_MHGobo2Shake",
+       "E_CHECKBOX_MHPrismEnable",
+       "E_TEXTCTRL_MHPrism",
+       "E_CHECKBOX_MHPrismRotateEnable",
+       "E_SLIDER_MHPrismRotate",
+       "E_CHECKBOX_MHColorScrollEnable",
+       "E_SLIDER_MHColorScroll"
       ],
       "Link": [
        "E_CHECKBOX_MHLinkToNext"
@@ -7975,6 +8305,20 @@
      "description": "Custom row: Canvas checkbox + 'Layers ...' button. When Canvas is enabled and a layer range is available the button becomes usable and opens the LayerSelectDialog; the selected layer list is persisted as T_LayersSelected by the subclass."
     },
     {
+     "id": "DMXChannels",
+     "key": "T_CHOICE_DMXChannels",
+     "label": "DMX Channels",
+     "type": "enum",
+     "default": "All",
+     "description": "For fountains, flame, spark, CO2, smoke, snow and bubble machines, light bars and servos: which of their channels this layer drives. Output Only: everything but the lights (height, fire, valve, aim). Lights Only: the light colours. The other channels are left as the layers below make them. Pixel models ignore it.",
+     "options": [
+      "All",
+      "Output Only",
+      "Lights Only"
+     ],
+     "omitIfDefault": true
+    },
+    {
      "id": "In_Transition_Header",
      "custom": true,
      "description": "Compound header row built by the subclass: [In_Transition_Type choice] + 'Time (s)' label + [Fadein BulkEditComboBox]. Matches the legacy single-line layout and keeps In_Transition_Type / Fadein addressable via the window walk under their legacy ID_CHOICE_In_Transition_Type / ID_TEXTCTRL_Fadein names. Suppress-if-default for these two controls is handled explicitly in BlendingPanel::GetBlendingString."
@@ -8185,6 +8529,7 @@
       "Per Preview",
       "As Pixel"
      ],
+     "dynamicOptions": "bufferStyles",
      "omitIfDefault": true
     },
     {
@@ -8419,7 +8764,7 @@
     "Z Rotation is 0-100 (percentage of turn) while X/Y Rotation are 0-360 degrees \u2014 this asymmetry is intentional and preserved from the legacy panel.",
     "SLIDER_Zoom and SLIDER_Rotations are stored with divisor 10: the UI shows 1.0x / 0.0 rotations while the int value is 10 / 0.",
     "The Roto-Zoom preset dropdown is NOT serialized \u2014 selecting an entry writes preset values into the other Roto-Zoom sliders and VCs, then resets itself to blank. Handled as a subclass custom.",
-    "SubBufferPanel is a live-preview rectangle editor; serialized as B_CUSTOM_SubBuffer with a compact 'x1 y1 x2 y2' string."
+    "SubBufferPanel is a live-preview rectangle editor; serialized as B_CUSTOM_SubBuffer: up to six fields joined by a lowercase 'x' (left x bottom x right x top x centre-x offset x centre-y offset, percentages; e.g. '0x0x50x100'), any of which may be a value curve string (SubBufferSpec::Parse in PixelBuffer.cpp)."
    ]
   },
   "Color": {
