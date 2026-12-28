@@ -1,6 +1,6 @@
 # Effect reference index
 
-Generated from xLights release 2026.20 `resources/effectmetadata` (c86999e 2026-11-12) by `tools/build_effect_reference.py`.
+Generated from xLights release 2026.24 `resources/effectmetadata` (0e5de4a 2026-12-24) by `tools/build_effect_reference.py`.
 Each page lists every setting key, its type, default, range/options and what it does.
 Machine-readable version: `data/effects.json`.
 
@@ -41,6 +41,7 @@ Machine-readable version: `data/effects.json`.
 | `Pinwheel` | [Pinwheel.md](Pinwheel.md) |
 | `Plasma` | [Plasma.md](Plasma.md) |
 | `Ripple` | [Ripple.md](Ripple.md) |
+| `SFX` | [SFX.md](SFX.md) |
 | `Servo` | [Servo.md](Servo.md) |
 | `Shader` | [Shader.md](Shader.md) |
 | `Shape` | [Shape.md](Shape.md) |
